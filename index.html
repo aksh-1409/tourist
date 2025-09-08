@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeTour - Department Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="login-screen">
+            <div class="login-container">
+                <div class="login-header">
+                    <h1><i class="fas fa-shield-alt"></i> SafeTour Dashboard</h1>
+                    <p>Tourist & Police Department Monitoring System</p>
+                </div>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="tourist">Tourist Department</option>
+                            <option value="police">Police Department</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard" class="dashboard hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2><i class="fas fa-shield-alt"></i> SafeTour</h2>
+                    <div class="user-info">
+                        <span id="user-department"></span>
+                        <span id="user-name"></span>
+                    </div>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li><a href="#" onclick="showSection('overview')" class="nav-link active">
+                            <i class="fas fa-tachometer-alt"></i> Overview
+                        </a></li>
+                        <li><a href="#" onclick="showSection('map')" class="nav-link">
+                            <i class="fas fa-map-marked-alt"></i> Live Map
+                        </a></li>
+                        <li><a href="#" onclick="showSection('tourists')" class="nav-link">
+                            <i class="fas fa-users"></i> Tourist Management
+                        </a></li>
+                        <li><a href="#" onclick="showSection('alerts')" class="nav-link">
+                            <i class="fas fa-exclamation-triangle"></i> Alerts & Incidents
+                        </a></li>
+                        <li><a href="#" onclick="showSection('missing')" class="nav-link">
+                            <i class="fas fa-search"></i> Missing Reports
+                        </a></li>
+                        <li><a href="#" onclick="showSection('feedback')" class="nav-link">
+                            <i class="fas fa-comments"></i> Feedback Reports
+                        </a></li>
+                        <li><a href="#" onclick="showSection('evidence')" class="nav-link">
+                            <i class="fas fa-file-alt"></i> Evidence Logs
+                        </a></li>
+                        <li><a href="#" onclick="showSection('analytics')" class="nav-link">
+                            <i class="fas fa-chart-bar"></i> Analytics
+                        </a></li>
+                        <li><a href="#" onclick="logout()" class="nav-link">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Header -->
+                <header class="content-header">
+                    <div class="header-left">
+                        <h1 id="page-title">Dashboard Overview</h1>
+                        <div class="breadcrumb">
+                            <span id="breadcrumb-text">Home / Overview</span>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <div class="emergency-status">
+                            <span class="status-indicator active"></span>
+                            <span>System Active</span>
+                        </div>
+                        <div class="current-time" id="current-time"></div>
+                    </div>
+                </header>
+
+                <!-- Overview Section -->
+                <section id="overview-section" class="content-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="total-tourists">1,247</h3>
+                                <p>Active Tourists</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="active-alerts">23</h3>
+                                <p>Active Alerts</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="missing-reports">5</h3>
+                                <p>Missing Reports</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="red-zones">12</h3>
+                                <p>Red Zones</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <h3>Recent Incidents</h3>
+                            <div class="incident-list" id="recent-incidents">
+                                <!-- Incidents will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="overview-card">
+                            <h3>High-Risk Areas</h3>
+                            <div class="risk-areas" id="risk-areas">
+                                <!-- Risk areas will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Map Section -->
+                <section id="map-section" class="content-section">
+                    <div class="map-controls">
+                        <div class="control-group">
+                            <label>View Mode:</label>
+                            <select id="map-view-mode">
+                                <option value="all">All Tourists</option>
+                                <option value="clusters">Tourist Clusters</option>
+                                <option value="risk-zones">Risk Zones</option>
+                                <option value="incidents">Incidents</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Filter:</label>
+                            <select id="map-filter">
+                                <option value="all">All</option>
+                                <option value="safe">Safe</option>
+                                <option value="warning">Warning</option>
+                                <option value="danger">Danger</option>
+                            </select>
+                        </div>
+                        <button class="refresh-btn" onclick="refreshMap()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="map" class="map-container"></div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <span class="legend-color safe"></span>
+                            <span>Safe Zone</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color warning"></span>
+                            <span>Warning Zone</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color danger"></span>
+                            <span>Danger Zone</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color tourist"></span>
+                            <span>Tourist Location</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tourist Management Section -->
+                <section id="tourists-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Tourist Management</h2>
+                        <div class="search-bar">
+                            <input type="text" id="tourist-search" placeholder="Search tourists...">
+                            <button onclick="searchTourists()"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                    <div class="tourists-grid" id="tourists-grid">
+                        <!-- Tourist cards will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Alerts Section -->
+                <section id="alerts-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Alerts & Incidents</h2>
+                        <button class="btn-primary" onclick="createAlert()">
+                            <i class="fas fa-plus"></i> Create Alert
+                        </button>
+                    </div>
+                    <div class="alerts-container">
+                        <div class="alert-filters">
+                            <button class="filter-btn active" onclick="filterAlerts('all')">All</button>
+                            <button class="filter-btn" onclick="filterAlerts('active')">Active</button>
+                            <button class="filter-btn" onclick="filterAlerts('resolved')">Resolved</button>
+                            <button class="filter-btn" onclick="filterAlerts('high')">High Priority</button>
+                        </div>
+                        <div class="alerts-list" id="alerts-list">
+                            <!-- Alerts will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Missing Reports Section -->
+                <section id="missing-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Missing Reports (Auto E-FIR)</h2>
+                        <div class="status-filter">
+                            <select id="missing-status-filter">
+                                <option value="all">All Reports</option>
+                                <option value="pending">Pending</option>
+                                <option value="investigating">Under Investigation</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="missing-reports" id="missing-reports">
+                        <!-- Missing reports will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Feedback Reports Section -->
+                <section id="feedback-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Feedback Reports</h2>
+                        <div class="feedback-filters">
+                            <select id="feedback-filter">
+                                <option value="all">All Feedback</option>
+                                <option value="negative">Negative Feedback</option>
+                                <option value="pending">Pending Action</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="feedback-grid" id="feedback-grid">
+                        <!-- Feedback reports will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Evidence Logs Section -->
+                <section id="evidence-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Evidence Logs</h2>
+                        <div class="evidence-search">
+                            <input type="text" id="evidence-search" placeholder="Search by Tourist ID or Incident ID">
+                            <button onclick="searchEvidence()"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                    <div class="evidence-container" id="evidence-container">
+                        <!-- Evidence logs will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section id="analytics-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Analytics & Reports</h2>
+                        <div class="date-range">
+                            <input type="date" id="start-date">
+                            <input type="date" id="end-date">
+                            <button onclick="generateReport()">Generate Report</button>
+                        </div>
+                    </div>
+                    <div class="analytics-grid">
+                        <div class="chart-container">
+                            <h3>Tourist Activity Trends</h3>
+                            <canvas id="activity-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Incident Types Distribution</h3>
+                            <canvas id="incident-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Risk Zone Heat Map</h3>
+                            <canvas id="risk-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Response Time Analysis</h3>
+                            <canvas id="response-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Modals -->
+        <div id="tourist-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Tourist Details</h2>
+                    <span class="close" onclick="closeModal('tourist-modal')">&times;</span>
+                </div>
+                <div class="modal-body" id="tourist-details">
+                    <!-- Tourist details will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create Alert</h2>
+                    <span class="close" onclick="closeModal('alert-modal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="alert-form">
+                        <div class="form-group">
+                            <label>Alert Type</label>
+                            <select id="alert-type" required>
+                                <option value="">Select Type</option>
+                                <option value="weather">Weather Warning</option>
+                                <option value="security">Security Alert</option>
+                                <option value="traffic">Traffic Alert</option>
+                                <option value="emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="alert-priority" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Area</label>
+                            <input type="text" id="alert-area" placeholder="Enter area or coordinates" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea id="alert-message" rows="4" placeholder="Enter alert message" required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Send Alert</button>
+                            <button type="button" class="btn-secondary" onclick="closeModal('alert-modal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="evidence-modal" class="modal">
+            <div class="modal-content large">
+                <div class="modal-header">
+                    <h2>Evidence Log Details</h2>
+                    <span class="close" onclick="closeModal('evidence-modal')">&times;</span>
+                </div>
+                <div class="modal-body" id="evidence-details">
+                    <!-- Evidence details will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeTour Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        .hidden { display: none; }
+        .active { background-color: #e8f5e8; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .nav-link { display: inline-block; padding: 10px; margin: 5px; background: #007bff; color: white; text-decoration: none; }
+        .nav-link.active { background: #28a745; }
+        .content-section { display: none; padding: 20px; border: 2px solid #007bff; margin: 10px 0; }
+        .content-section.active { display: block; }
+    </style>
+</head>
+<body>
+    <h1>SafeTour Debug Test</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Basic JavaScript Loading</h2>
+        <button onclick="testBasicJS()">Test Basic JavaScript</button>
+        <div id="js-test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Navigation Function</h2>
+        <div>
+            <a href="#" onclick="showSection('overview')" class="nav-link active">Overview</a>
+            <a href="#" onclick="showSection('map')" class="nav-link">Live Map</a>
+            <a href="#" onclick="showSection('tourists')" class="nav-link">Tourist Management</a>
+            <a href="#" onclick="showSection('alerts')" class="nav-link">Alerts</a>
+        </div>
+        
+        <div id="overview-section" class="content-section active">
+            <h3>Overview Section</h3>
+            <p>This is the overview section content.</p>
+        </div>
+        
+        <div id="map-section" class="content-section">
+            <h3>Map Section</h3>
+            <p>This is the map section content.</p>
+            <div id="map" style="height: 200px; background: #f0f0f0; border: 1px solid #ccc;">
+                Map will load here
+            </div>
+        </div>
+        
+        <div id="tourists-section" class="content-section">
+            <h3>Tourist Management Section</h3>
+            <p>This is the tourist management section content.</p>
+        </div>
+        
+        <div id="alerts-section" class="content-section">
+            <h3>Alerts Section</h3>
+            <p>This is the alerts section content.</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: Console Errors</h2>
+        <p>Open browser console (F12) and check for any JavaScript errors.</p>
+        <button onclick="checkConsole()">Check Console</button>
+    </div>
+
+    <script>
+        // Test basic JavaScript
+        function testBasicJS() {
+            document.getElementById('js-test-result').innerHTML = '✅ JavaScript is working!';
+            console.log('JavaScript test successful');
+        }
+
+        // Test navigation function
+        function showSection(sectionName) {
+            console.log('showSection called with:', sectionName);
+            
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+                console.log('Hiding section:', section.id);
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionName + '-section');
+            if (targetSection) {
+                targetSection.classList.add('active');
+                console.log('Showing section:', targetSection.id);
+            } else {
+                console.error('Section not found:', sectionName + '-section');
+            }
+            
+            // Update navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            const activeLink = document.querySelector(`[onclick="showSection('${sectionName}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+                console.log('Updated active nav link');
+            }
+        }
+
+        function checkConsole() {
+            console.log('=== CONSOLE CHECK ===');
+            console.log('If you see this message, console is working');
+            console.log('Check above for any error messages in red');
+            alert('Check the browser console (F12) for any error messages');
+        }
+
+        // Test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded successfully');
+            console.log('DOM elements found:');
+            console.log('- Overview section:', document.getElementById('overview-section') ? '✅' : '❌');
+            console.log('- Map section:', document.getElementById('map-section') ? '✅' : '❌');
+            console.log('- Tourists section:', document.getElementById('tourists-section') ? '✅' : '❌');
+            console.log('- Alerts section:', document.getElementById('alerts-section') ? '✅' : '❌');
+        });
+    </script>
+</body>
+</html>
